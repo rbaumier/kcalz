@@ -27,6 +27,8 @@ struct MealSectionView: View {
     var currentDate: Date = .now
     var previousMeal: (date: Date, entries: [FoodEntry])? = nil
     var onCopyPrevious: () -> Void = {}
+    /// Saved version of the entries being previewed at a reduced weight, by entry id.
+    var originalEntries: [UUID: FoodEntry] = [:]
 
     @State private var entryFrames: [UUID: CGRect] = [:]
     @State private var dragSelectActive = false
@@ -122,6 +124,7 @@ struct MealSectionView: View {
 
                         EntryRowButton(
                             entry: entry,
+                            original: originalEntries[entry.id],
                             isSelecting: isSelecting,
                             isSelected: selectedIds.contains(entry.id),
                             onTap: { onTap(entry) },
@@ -179,12 +182,21 @@ struct MealSectionView: View {
 
 /// A single food-entry row with tap, toggle, and long-press gestures.
 private struct EntryRow: View {
+    /// Row height while previewing, so the struck-through values appear without moving the list.
+    private static let previewMinHeight: CGFloat = 34
+
     let entry: FoodEntry
+    let original: FoodEntry?
     let isSelecting: Bool
     let isSelected: Bool
     let onTap: () -> Void
     let onToggle: () -> Void
     let onLongPress: () -> Void
+
+    /// Saved entry to strike through, when the previewed weight differs from it.
+    private var replacedEntry: FoodEntry? {
+        original.flatMap { $0.grams == entry.grams ? nil : $0 }
+    }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -203,16 +215,33 @@ private struct EntryRow: View {
 
             Spacer(minLength: 8)
 
-            Text("\(Int(entry.grams))g")
-                .font(.kcBadge)
-                .foregroundStyle(Color.kcHare)
-                .padding(.trailing, 14)
+            VStack(alignment: .trailing, spacing: 0) {
+                Text("\(Int(entry.grams))g")
+                    .font(.kcBadge)
+                    .foregroundStyle(replacedEntry == nil ? Color.kcHare : Color.kcEel)
+                if let replacedEntry {
+                    Text("\(Int(replacedEntry.grams))g")
+                        .font(.kcPill)
+                        .strikethrough()
+                        .foregroundStyle(Color.kcHare)
+                }
+            }
+            .padding(.trailing, 14)
 
-            Text("\(Int(entry.kcal))")
-                .font(.kcNumberSmall)
-                .foregroundStyle(Color.kcFeather)
-                .frame(minWidth: 44, alignment: .trailing)
+            VStack(alignment: .trailing, spacing: 0) {
+                Text("\(Int(entry.kcal))")
+                    .font(.kcNumberSmall)
+                    .foregroundStyle(Color.kcFeather)
+                if let replacedEntry {
+                    Text("\(Int(replacedEntry.kcal))")
+                        .font(.kcPill)
+                        .strikethrough()
+                        .foregroundStyle(Color.kcHare)
+                }
+            }
+            .frame(minWidth: 44, alignment: .trailing)
         }
+        .frame(minHeight: original == nil ? nil : Self.previewMinHeight)
         .padding(.horizontal, Theme.cardInnerPadding)
         .padding(.vertical, 14)
         .background(Color.kcSnow)
@@ -224,6 +253,7 @@ private struct EntryRow: View {
 /// Wraps EntryRow in a Button (for scroll compatibility) + long press gesture.
 private struct EntryRowButton: View {
     let entry: FoodEntry
+    let original: FoodEntry?
     let isSelecting: Bool
     let isSelected: Bool
     let onTap: () -> Void
@@ -234,7 +264,7 @@ private struct EntryRowButton: View {
         Button {
             if isSelecting { onToggle() } else { onTap() }
         } label: {
-            EntryRow(entry: entry, isSelecting: isSelecting, isSelected: isSelected)
+            EntryRow(entry: entry, original: original, isSelecting: isSelecting, isSelected: isSelected)
         }
         .buttonStyle(.plain)
         .contextMenu {
@@ -251,8 +281,9 @@ private struct EntryRowButton: View {
 
 // Keep EntryRow as a pure display component
 private extension EntryRow {
-    init(entry: FoodEntry, isSelecting: Bool, isSelected: Bool) {
+    init(entry: FoodEntry, original: FoodEntry?, isSelecting: Bool, isSelected: Bool) {
         self.entry = entry
+        self.original = original
         self.isSelecting = isSelecting
         self.isSelected = isSelected
         self.onTap = {}

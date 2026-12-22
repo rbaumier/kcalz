@@ -18,6 +18,8 @@ struct WeightView: View {
     @FocusState private var checkpointTitleFocused: Bool
     @State private var checkpointGoal: UserStore.CheckpointGoal = .loss
     @State private var checkpointToDelete: UserStore.WeightCheckpoint?
+    @State private var showCopyToast = false
+    @State private var copyToastSeq = 0
     @FocusState private var inputFocused: Bool
     @Environment(\.dismiss) private var dismiss
 
@@ -37,6 +39,10 @@ struct WeightView: View {
     private static let chartLineWidth: CGFloat = 3
     /// Vertical padding above/below the min/max weight on the Y axis, in kg.
     private static let yAxisPaddingKg: Double = 1
+    /// Side length of the clipboard button next to the chart.
+    private static let copyButtonSize: CGFloat = 34
+    /// Seconds the "copied" toast stays visible.
+    private static let toastDurationSeconds: Double = 2
 
     /// Time period for filtering displayed weight entries.
     enum Period: String, CaseIterable, Identifiable {
@@ -70,6 +76,10 @@ struct WeightView: View {
             .padding(.bottom, 32)
         }
         .background(Color.kcPolar)
+        .overlay(alignment: .bottom) {
+            if showCopyToast { copyToast }
+        }
+        .animation(.easeOut(duration: 0.25), value: showCopyToast)
         .navigationTitle("Poids")
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -194,8 +204,8 @@ struct WeightView: View {
             let maxKg = (entries.map(\.kg).max() ?? 0) + Self.yAxisPaddingKg
 
             VStack(alignment: .leading, spacing: 12) {
-                if let selected = selectedEntry {
-                    HStack(spacing: 8) {
+                HStack(spacing: 8) {
+                    if let selected = selectedEntry {
                         Text(formatDateLabel(selected.date))
                             .font(.kcSmallLabel)
                             .foregroundStyle(Color.kcWolf)
@@ -203,8 +213,10 @@ struct WeightView: View {
                             .font(.kcNumberSmall)
                             .foregroundStyle(Color.kcFeather)
                     }
-                    .padding(.horizontal, 4)
+                    Spacer()
+                    copyButton
                 }
+                .padding(.horizontal, 4)
 
                 Chart(entries) { entry in
                     LineMark(
@@ -267,6 +279,39 @@ struct WeightView: View {
             .padding(Theme.cardInnerPadding)
             .kcCard()
         }
+    }
+
+    /// Copies the displayed entries to the clipboard, one line per day.
+    @ViewBuilder
+    private var copyButton: some View {
+        Button(action: copyEntries) {
+            Image(systemName: "doc.on.doc")
+                .font(.kcIcon)
+                .foregroundStyle(Color.kcWolf)
+                .frame(width: Self.copyButtonSize, height: Self.copyButtonSize)
+                .background(Color.kcPolar)
+                .clipShape(RoundedRectangle(cornerRadius: Theme.cornerRadiusS, style: .continuous))
+        }
+        .buttonStyle(Kc3DButton(shadow: .kcSwan, depth: 3))
+        .accessibilityLabel("Copier les poids affichés")
+    }
+
+    /// Transient confirmation shown after a copy.
+    @ViewBuilder
+    private var copyToast: some View {
+        Text("Copié dans le presse papier")
+            .font(.kcSmallLabel)
+            .foregroundStyle(Color.kcSnow)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 12)
+            .background(Color.kcEel)
+            .clipShape(Capsule())
+            .padding(.bottom, 32)
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+            .task(id: copyToastSeq) {
+                try? await Task.sleep(for: .seconds(Self.toastDurationSeconds))
+                showCopyToast = false
+            }
     }
 
     // MARK: - Objectifs
@@ -412,6 +457,20 @@ struct WeightView: View {
         dismiss()
     }
 
+    /// Put the displayed entries on the clipboard, one line per day, and confirm with a toast.
+    private func copyEntries() {
+        let cal = Calendar.current
+        let lines = entries.map { entry in
+            let day = Self.clipboardDateFormatter.string(from: entry.date)
+            let today = cal.isDateInToday(entry.date) ? " (aujourd'hui)" : ""
+            return "\(day) \(entry.kg.kcFormatted)kg\(today)"
+        }
+        UIPasteboard.general.string = lines.joined(separator: "\n")
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        copyToastSeq += 1
+        showCopyToast = true
+    }
+
     /// Reload weight entries from the store based on the selected period.
     private func loadEntries() {
         let cal = Calendar.current
@@ -429,6 +488,14 @@ struct WeightView: View {
         let f = DateFormatter()
         f.locale = Locale(identifier: "fr_FR")
         f.dateFormat = "d MMM"
+        return f
+    }()
+
+    /// Formatter for clipboard lines (e.g. "03/03").
+    private static let clipboardDateFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "fr_FR")
+        f.dateFormat = "dd/MM"
         return f
     }()
 

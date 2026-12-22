@@ -64,3 +64,14 @@ struct FoodEntry: Identifiable, Sendable, Hashable {
     }
 
 }
+
+extension FoodEntry {
+    /// Returns a copy scaled to `percent` of its weight, in whole grams.
+    /// Any percent above 0 keeps at least 1 g and never increases the portion.
+    func reduced(toPercent percent: Int) -> FoodEntry {
+        var reduced = self
+        let scaledGrams = (grams * Double(percent) / 100).rounded()
+        reduced.grams = percent == 0 ? 0 : min(grams, max(1, scaledGrams))
+        return reduced
+    }
+}

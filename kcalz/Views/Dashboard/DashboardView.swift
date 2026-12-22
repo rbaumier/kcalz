@@ -17,6 +17,9 @@ struct DashboardView: View {
     @State private var summaryAppeared = false
     @State private var selectingMealType: MealType?
     @State private var selectedEntryIds: Set<UUID> = []
+    /// Slider value while the reduction panel is open, `nil` when it is closed.
+    @State private var reductionPercent: Int?
+    @State private var reductionUndo: ReductionUndo?
     @State private var showCopySheet = false
     @State private var showDatePicker = false
     @State private var previousMeals: [MealType: (date: Date, entries: [FoodEntry])] = [:]
@@ -31,6 +34,15 @@ struct DashboardView: View {
         let goal: Double?
         let color: Color
     }
+
+    /// Weights to restore if the user undoes the last applied reduction.
+    private struct ReductionUndo {
+        let id = UUID()
+        let message: String
+        let originalGrams: [UUID: Double]
+    }
+
+    private static let reductionUndoDuration = Duration.seconds(5)
 
     /// Fiber recommendation: grams per 1 000 kcal.
     private static let fiberPer1000Kcal: Double = 15
@@ -59,7 +71,7 @@ struct DashboardView: View {
         NavigationStack(path: $path) {
             Group {
                 if let dayLog {
-                    dayContent(dayLog)
+                    dayContent(reductionPreview(of: dayLog))
                 } else {
                     Color.kcPolar.ignoresSafeArea()
                 }
@@ -152,19 +164,11 @@ struct DashboardView: View {
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                if selectingMealType != nil {
-                    SelectionActionBar(
-                        count: selectedEntryIds.count,
-                        onDelete: { deleteSelectedEntries() },
-                        onCopy: { showCopySheet = true },
-                        onCancel: { exitSelectionMode() }
-                    )
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                    .padding(.horizontal, Theme.horizontalPadding)
-                    .padding(.bottom, 8)
-                }
+                selectionFooter
             }
             .animation(.easeOut(duration: 0.2), value: selectingMealType)
+            .animation(.easeOut(duration: 0.2), value: reductionPercent == nil)
+            .animation(.easeOut(duration: 0.2), value: reductionUndo?.id)
             .sheet(isPresented: $showCopySheet) {
                 CopySheet { date, mealType in
                     copySelectedEntries(to: date, mealType: mealType)
@@ -185,6 +189,7 @@ struct DashboardView: View {
                 .presentationDetents([.medium])
             }
             .onChange(of: currentDate) {
+                reductionPercent = nil
                 loadDay(currentDate)
                 loadWeight()
             }
@@ -208,6 +213,38 @@ struct DashboardView: View {
                 }
             }
         }
+    }
+
+    /// Bottom overlay: reduction panel, selection actions, or the undo confirmation.
+    @ViewBuilder
+    private var selectionFooter: some View {
+        Group {
+            if let reductionPercent {
+                SelectionReductionPanel(
+                    percent: Binding(get: { reductionPercent }, set: { self.reductionPercent = $0 }),
+                    entries: selectedEntries,
+                    onClose: { self.reductionPercent = nil },
+                    onApply: { applyReduction(percent: reductionPercent) }
+                )
+            } else if selectingMealType != nil {
+                SelectionActionBar(
+                    count: selectedEntryIds.count,
+                    onDelete: { deleteSelectedEntries() },
+                    onReduce: { reductionPercent = 100 },
+                    onCopy: { showCopySheet = true },
+                    onCancel: { exitSelectionMode() }
+                )
+            } else if let reductionUndo {
+                ReductionUndoToast(message: reductionUndo.message, onUndo: { undoReduction(reductionUndo) })
+                    .task(id: reductionUndo.id) {
+                        guard (try? await Task.sleep(for: Self.reductionUndoDuration)) != nil else { return }
+                        self.reductionUndo = nil
+                    }
+            }
+        }
+        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+        .padding(.horizontal, Theme.horizontalPadding)
+        .padding(.bottom, 8)
     }
 
     /// Main scrollable content for the day: date nav, summary ring, macros, and meal sections.
@@ -342,10 +379,16 @@ struct DashboardView: View {
                             onTap: { entry in path.append(.edit(entry: entry, mealType: meal.type)) },
                             isSelecting: selectingMealType == meal.type,
                             selectedIds: $selectedEntryIds,
-                            onLongPress: { selectingMealType = meal.type },
+                            onLongPress: {
+                                selectingMealType = meal.type
+                                reductionUndo = nil
+                            },
                             currentDate: currentDate,
                             previousMeal: previousMeals[meal.type],
-                            onCopyPrevious: { copyPreviousMeal(meal.type) }
+                            onCopyPrevious: { copyPreviousMeal(meal.type) },
+                            originalEntries: reductionPercent == nil
+                                ? [:]
+                                : Dictionary(uniqueKeysWithValues: selectedEntries.map { ($0.id, $0) })
                         )
                     }
                 }
@@ -456,6 +499,50 @@ struct DashboardView: View {
         do { try userStore.deleteEntries(ids: selectedEntryIds) }
         catch { logger.error("deleteSelectedEntries failed: \(error)") }
         exitSelectionMode()
+        loadDay(currentDate)
+    }
+
+    /// Selected entries at their saved weight.
+    private var selectedEntries: [FoodEntry] {
+        (dayLog?.meals ?? []).flatMap(\.entries).filter { selectedEntryIds.contains($0.id) }
+    }
+
+    /// Returns `dayLog` with the selected entries scaled to the open panel's percentage.
+    private func reductionPreview(of dayLog: DayLog) -> DayLog {
+        guard let reductionPercent else { return dayLog }
+        var preview = dayLog
+        for mealIndex in preview.meals.indices {
+            preview.meals[mealIndex].entries = preview.meals[mealIndex].entries.map { entry in
+                selectedEntryIds.contains(entry.id) ? entry.reduced(toPercent: reductionPercent) : entry
+            }
+        }
+        return preview
+    }
+
+    /// Saves the reduced weights, then offers to undo. Keeps the panel open if saving fails.
+    private func applyReduction(percent: Int) {
+        let entries = selectedEntries
+        let reducedGrams = Dictionary(uniqueKeysWithValues: entries.map { ($0.id, $0.reduced(toPercent: percent).grams) })
+        do { try userStore.updateEntriesGrams(reducedGrams) }
+        catch {
+            logger.error("applyReduction failed: \(error)")
+            return
+        }
+        let plural = entries.count > 1 ? "s" : ""
+        reductionUndo = ReductionUndo(
+            message: "\(entries.count) aliment\(plural) réduit\(plural) à \(percent) %",
+            originalGrams: Dictionary(uniqueKeysWithValues: entries.map { ($0.id, $0.grams) })
+        )
+        reductionPercent = nil
+        exitSelectionMode()
+        loadDay(currentDate)
+    }
+
+    /// Restores the weights saved before the last reduction.
+    private func undoReduction(_ undo: ReductionUndo) {
+        do { try userStore.updateEntriesGrams(undo.originalGrams) }
+        catch { logger.error("undoReduction failed: \(error)") }
+        reductionUndo = nil
         loadDay(currentDate)
     }
 

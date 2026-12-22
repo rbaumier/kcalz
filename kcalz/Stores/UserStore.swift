@@ -274,6 +274,18 @@ final class UserStore: Sendable {
         }
     }
 
+    /// Updates the weight in grams of several food entries in a single transaction.
+    func updateEntriesGrams(_ gramsById: [UUID: Double]) throws {
+        try dbQueue.write { db in
+            for (id, grams) in gramsById {
+                try db.execute(
+                    sql: "UPDATE food_entry SET grams = ? WHERE id = ?",
+                    arguments: [grams, id.uuidString]
+                )
+            }
+        }
+    }
+
     /// Deletes a single food entry by ID.
     func deleteEntry(id: UUID) throws {
         try dbQueue.write { db in
