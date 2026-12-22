@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		084998051F311C8C833B8084 /* Route.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FC1EBE88460455845F261A1 /* Route.swift */; };
+		0D4F2C702A2807027EBEFC8E /* PastedFoods.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB9CE73C331D5025363498C4 /* PastedFoods.swift */; };
 		12B59D11D92C864F214344AB /* WeightView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F3ED1D0151CD6BC0CB3E55A /* WeightView.swift */; };
 		19ED1E6E7E27539669B6E1D4 /* BarcodeScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BBC977216BF0C2394FAFEB6 /* BarcodeScannerView.swift */; };
 		213D787477A7B42889B60D9E /* UserStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A7F7EBBFFE15ED428346C5B /* UserStore.swift */; };
@@ -19,8 +20,6 @@
 		522C28E8040F2D562C6AD64F /* MealDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 007B8BFB5261843F80EDA9B4 /* MealDetailView.swift */; };
 		531EE84FA009171248F048CC /* OFFStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF3C0CEB310EEC20A6BBC13E /* OFFStore.swift */; };
 		57228AEBFB8014D474B0D958 /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD4705209801A8C8A0568515 /* SearchView.swift */; };
-		C0FF00D510000001C0DE0003 /* CreateFoodView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0FF00D510000002C0DE0004 /* CreateFoodView.swift */; };
-		F14A5A1E10000001C0DE0001 /* FreeEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F14A5A1E10000002C0DE0002 /* FreeEntryView.swift */; };
 		66A931D0C90F8B11CE16FC45 /* GoalsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 096377ADAE50ACD3669DEAC4 /* GoalsView.swift */; };
 		6EB05477096356755BEAC505 /* SelectionActionBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = F70E8ABEA7BA9FDABF81A91B /* SelectionActionBar.swift */; };
 		7EAB58F4443DEADE34697B7F /* DayLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DFA3157E328E08C5F334B2A /* DayLog.swift */; };
@@ -36,8 +35,11 @@
 		ADE48E0AEC4E0E89A8D429E9 /* Meal.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC1535A8EE4401DEAF5C653D /* Meal.swift */; };
 		B1B37D7444B9096D6018DA03 /* PreviewData.swift in Sources */ = {isa = PBXBuildFile; fileRef = D180541420817B886A0BF822 /* PreviewData.swift */; };
 		BA4B736533A802D0D6197E25 /* MealSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDF9EAF8890FC4D1F5C2833B /* MealSectionView.swift */; };
+		BC285CA584F7C36EC3A671F0 /* FreeEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B12F24C9240421C3F4EEBF38 /* FreeEntryView.swift */; };
 		CC6E21CBE1690A7F48EAE2E3 /* MealType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1535658A3886F613602B1692 /* MealType.swift */; };
+		D558640FECCB8803A7238AB8 /* CreateFoodView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A8AC7E13BA40FB4821F516D /* CreateFoodView.swift */; };
 		D9F683DD7A349431A21783AA /* ProductDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EC73384157AC2EBFD8C29AF /* ProductDetailView.swift */; };
+		E457D14CEAFE61E061D0816F /* PastedFoodsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBB5BBF314A7E1C0C86EC02D /* PastedFoodsView.swift */; };
 		E630E1D0C60167E54C96E3C9 /* NutritionGoal.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2A1EF63A724FB484CF86874 /* NutritionGoal.swift */; };
 		F43F5927F9FE26B80671E764 /* KcalRingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3A1E4DA012CF597BDA53DDA /* KcalRingView.swift */; };
 		F6FC664B37C4907B1FA73753 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 577C59F5760C1550043B4462 /* Theme.swift */; };
@@ -63,16 +65,18 @@
 		5CB331B6E6F1EB6E1E7CD52E /* NutrientBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutrientBarView.swift; sourceTree = "<group>"; };
 		659721DEC158D12DB5C6A8B9 /* OFFProduct.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OFFProduct.swift; sourceTree = "<group>"; };
 		876D09937D7B03D21473BBEC /* KcalzApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KcalzApp.swift; sourceTree = "<group>"; };
+		9A8AC7E13BA40FB4821F516D /* CreateFoodView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateFoodView.swift; sourceTree = "<group>"; };
 		A4503FCAEE98D97024FE4AF7 /* FoodEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodEntry.swift; sourceTree = "<group>"; };
 		AC1535A8EE4401DEAF5C653D /* Meal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Meal.swift; sourceTree = "<group>"; };
+		B12F24C9240421C3F4EEBF38 /* FreeEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FreeEntryView.swift; sourceTree = "<group>"; };
 		BD4705209801A8C8A0568515 /* SearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchView.swift; sourceTree = "<group>"; };
-		C0FF00D510000002C0DE0004 /* CreateFoodView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateFoodView.swift; sourceTree = "<group>"; };
-		F14A5A1E10000002C0DE0002 /* FreeEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FreeEntryView.swift; sourceTree = "<group>"; };
 		C3A1E4DA012CF597BDA53DDA /* KcalRingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KcalRingView.swift; sourceTree = "<group>"; };
 		C44B4BD166073E26E85641C1 /* kcalz.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = kcalz.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		CBB5BBF314A7E1C0C86EC02D /* PastedFoodsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PastedFoodsView.swift; sourceTree = "<group>"; };
 		D180541420817B886A0BF822 /* PreviewData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewData.swift; sourceTree = "<group>"; };
 		D23E76738361BAD8310D02FA /* SearchViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchViewModel.swift; sourceTree = "<group>"; };
 		D83F8F942C4E69A7FDCBB6C8 /* off_fr.sqlite */ = {isa = PBXFileReference; lastKnownFileType = file; path = off_fr.sqlite; sourceTree = "<group>"; };
+		DB9CE73C331D5025363498C4 /* PastedFoods.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PastedFoods.swift; sourceTree = "<group>"; };
 		DF3C0CEB310EEC20A6BBC13E /* OFFStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OFFStore.swift; sourceTree = "<group>"; };
 		F2A1EF63A724FB484CF86874 /* NutritionGoal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NutritionGoal.swift; sourceTree = "<group>"; };
 		F70E8ABEA7BA9FDABF81A91B /* SelectionActionBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelectionActionBar.swift; sourceTree = "<group>"; };
@@ -148,6 +152,7 @@
 				1535658A3886F613602B1692 /* MealType.swift */,
 				F2A1EF63A724FB484CF86874 /* NutritionGoal.swift */,
 				659721DEC158D12DB5C6A8B9 /* OFFProduct.swift */,
+				DB9CE73C331D5025363498C4 /* PastedFoods.swift */,
 				D180541420817B886A0BF822 /* PreviewData.swift */,
 				4FC1EBE88460455845F261A1 /* Route.swift */,
 				39FA3D87070492DDCC631BC0 /* WeightEntry.swift */,
@@ -168,8 +173,9 @@
 			isa = PBXGroup;
 			children = (
 				5BBC977216BF0C2394FAFEB6 /* BarcodeScannerView.swift */,
-				C0FF00D510000002C0DE0004 /* CreateFoodView.swift */,
-				F14A5A1E10000002C0DE0002 /* FreeEntryView.swift */,
+				9A8AC7E13BA40FB4821F516D /* CreateFoodView.swift */,
+				B12F24C9240421C3F4EEBF38 /* FreeEntryView.swift */,
+				CBB5BBF314A7E1C0C86EC02D /* PastedFoodsView.swift */,
 				1EC73384157AC2EBFD8C29AF /* ProductDetailView.swift */,
 				BD4705209801A8C8A0568515 /* SearchView.swift */,
 			);
@@ -298,11 +304,11 @@
 				};
 			};
 			buildConfigurationList = 6C0B7AC5E29632D2108785DD /* Build configuration list for PBXProject "kcalz" */;
-			developmentRegion = en;
+			developmentRegion = fr;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
-				en,
+				fr,
 			);
 			mainGroup = 2BF1F1DECD25E050718929A3;
 			minimizedProjectReferenceProxies = 1;
@@ -339,10 +345,12 @@
 			files = (
 				19ED1E6E7E27539669B6E1D4 /* BarcodeScannerView.swift in Sources */,
 				8FF51C97D46C7C4F0D06DC70 /* CopySheet.swift in Sources */,
+				D558640FECCB8803A7238AB8 /* CreateFoodView.swift in Sources */,
 				30DB1BD2479A16AFB5BED807 /* DashboardView.swift in Sources */,
 				9C96C5B1BC364DAD1A0D8E38 /* DateFormatting.swift in Sources */,
 				7EAB58F4443DEADE34697B7F /* DayLog.swift in Sources */,
 				23A0B9B826CA9671F3972F11 /* FoodEntry.swift in Sources */,
+				BC285CA584F7C36EC3A671F0 /* FreeEntryView.swift in Sources */,
 				66A931D0C90F8B11CE16FC45 /* GoalsView.swift in Sources */,
 				F43F5927F9FE26B80671E764 /* KcalRingView.swift in Sources */,
 				9C23321EBAB0836EF5C921D1 /* KcalzApp.swift in Sources */,
@@ -354,13 +362,13 @@
 				E630E1D0C60167E54C96E3C9 /* NutritionGoal.swift in Sources */,
 				99A7AFC157E3C4603E543CCE /* OFFProduct.swift in Sources */,
 				531EE84FA009171248F048CC /* OFFStore.swift in Sources */,
+				0D4F2C702A2807027EBEFC8E /* PastedFoods.swift in Sources */,
+				E457D14CEAFE61E061D0816F /* PastedFoodsView.swift in Sources */,
 				B1B37D7444B9096D6018DA03 /* PreviewData.swift in Sources */,
 				D9F683DD7A349431A21783AA /* ProductDetailView.swift in Sources */,
 				92EE7F3763029BFEB7AA6459 /* ProductDetailViewModel.swift in Sources */,
 				084998051F311C8C833B8084 /* Route.swift in Sources */,
 				57228AEBFB8014D474B0D958 /* SearchView.swift in Sources */,
-				C0FF00D510000001C0DE0003 /* CreateFoodView.swift in Sources */,
-				F14A5A1E10000001C0DE0001 /* FreeEntryView.swift in Sources */,
 				862406CBA9E723F771D01DFA /* SearchViewModel.swift in Sources */,
 				6EB05477096356755BEAC505 /* SelectionActionBar.swift in Sources */,
 				F6FC664B37C4907B1FA73753 /* Theme.swift in Sources */,
@@ -571,7 +579,7 @@
 			repositoryURL = "https://github.com/groue/GRDB.swift";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 7.0.0;
+				minimumVersion = 7.10.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

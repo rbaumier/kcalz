@@ -93,6 +93,8 @@ struct DashboardView: View {
                         path.append(.freeEntry(mealType: mealType))
                     }, onSelectCustom: { custom in
                         path.append(.addRecent(entry: foodEntry(from: custom), mealType: mealType))
+                    }, onPasteFoods: { entries in
+                        path.append(.pastedFoods(entries: entries, mealType: mealType))
                     })
                 case .createFood(let query, let mealType):
                     CreateFoodView(initialName: query, userStore: userStore) { custom in
@@ -105,6 +107,18 @@ struct DashboardView: View {
                         goalKcal: goal.kcal,
                         onSave: { entry in
                             addEntry(entry, to: mealType)
+                            path = []
+                        }
+                    )
+                case .pastedFoods(let entries, let mealType):
+                    PastedFoodsView(
+                        entries: entries,
+                        mealBaseKcal: mealBaseKcal(mealType),
+                        dayBaseKcal: dayLog?.totalKcal ?? 0,
+                        goalKcal: goal.kcal,
+                        onSave: { reviewed in
+                            try userStore.addEntries(reviewed, date: currentDate, mealType: mealType)
+                            loadDay(currentDate)
                             path = []
                         }
                     )

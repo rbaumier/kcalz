@@ -28,6 +28,7 @@
 - **F24** — Fibres (suivi + barre dashboard, objectif auto 15g/1000 kcal, 255k produits avec données)
 - **F25** — Objectifs poids (créer/supprimer des objectifs avec titre + type perte/prise/maintien, diff affiché sur dashboard + page poids)
 - **F28** — Réduire une sélection en pourcentage (icône % dans la barre de sélection, curseur 0–100 %, détail en direct dans les lignes du repas, annulation après application)
+- **F29** — Coller une liste d'aliments estimée par Claude depuis une photo (CSV copié → bouton Coller au-dessus de la barre de recherche, à côté de Scanner et Saisir → écran de validation : grammes, retrait d'un aliment → ajout au repas en cours ; format décrit dans le skill `kcalz-repas`)
 
 ## Tooling
 - **Import MFP v2** — Pipeline mapping interactif (generate-candidates → mapping.html/server.ts → import.ts), 87% mapping, 12% FTS5, 1% brut

@@ -2,6 +2,8 @@ import SwiftUI
 
 /// Main search screen — lets the user find food by text query, history, or barcode scan.
 struct SearchView: View {
+    private static let shortcutHeight: CGFloat = 36
+
     @State private var viewModel: SearchViewModel
     let userStore: UserStore
     let onSelect: (OFFProduct) -> Void
@@ -10,6 +12,7 @@ struct SearchView: View {
     let onCreateFood: (String) -> Void
     let onFreeEntry: () -> Void
     let onSelectCustom: (UserStore.ProductOverride) -> Void
+    let onPasteFoods: ([FoodEntry]) -> Void
 
     @State private var customFoods: [UserStore.ProductOverride] = []
     @State private var recentFoods: [FoodEntry] = []
@@ -17,7 +20,7 @@ struct SearchView: View {
     @AppStorage("searchShowFrequent") private var showFrequent = false
 
     /// Creates the search view with its dependencies and navigation callbacks.
-    init(store: OFFStore, userStore: UserStore, onSelect: @escaping (OFFProduct) -> Void, onSelectRecent: @escaping (FoodEntry) -> Void, onScan: @escaping () -> Void, onCreateFood: @escaping (String) -> Void, onFreeEntry: @escaping () -> Void, onSelectCustom: @escaping (UserStore.ProductOverride) -> Void) {
+    init(store: OFFStore, userStore: UserStore, onSelect: @escaping (OFFProduct) -> Void, onSelectRecent: @escaping (FoodEntry) -> Void, onScan: @escaping () -> Void, onCreateFood: @escaping (String) -> Void, onFreeEntry: @escaping () -> Void, onSelectCustom: @escaping (UserStore.ProductOverride) -> Void, onPasteFoods: @escaping ([FoodEntry]) -> Void) {
         _viewModel = State(initialValue: SearchViewModel(store: store))
         self.userStore = userStore
         self.onSelect = onSelect
@@ -26,11 +29,13 @@ struct SearchView: View {
         self.onCreateFood = onCreateFood
         self.onFreeEntry = onFreeEntry
         self.onSelectCustom = onSelectCustom
+        self.onPasteFoods = onPasteFoods
     }
 
     @FocusState private var isSearchFocused: Bool
 
     @State private var searchedHistory: [FoodEntry] = []
+    @State private var pasteError: PastedFoodsError?
 
     /// Returns history entries — SQL-searched when a query is active, otherwise preloaded top 20.
     private var historyFoods: [FoodEntry] {
@@ -40,51 +45,10 @@ struct SearchView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // Search bar
-            HStack(spacing: 12) {
-                Image(systemName: "magnifyingglass")
-                    .font(.kcIconMedium)
-                    .foregroundStyle(Color.kcHare)
-
-                TextField("Rechercher un aliment…", text: $viewModel.query)
-                    .font(.kcBody)
-                    .autocorrectionDisabled()
-                    .textInputAutocapitalization(.never)
-                    .focused($isSearchFocused)
-                    .onChange(of: viewModel.query) {
-                        viewModel.onQueryChanged()
-                        customFoods = userStore.searchCustomFoods(query: viewModel.query)
-                        searchedHistory = (try? userStore.searchHistory(query: viewModel.query)) ?? []
-                    }
-
-                if !viewModel.query.isEmpty {
-                    Button {
-                        viewModel.clearSearch()
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.kcIconMedium)
-                            .foregroundStyle(Color.kcHare)
-                    }
-                }
-
-                Button { onScan() } label: {
-                    Image(systemName: "barcode.viewfinder")
-                        .font(.kcIconMedium)
-                        .foregroundStyle(Color.kcFeather)
-                }
-
-                Button { onFreeEntry() } label: {
-                    Image(systemName: "square.and.pencil")
-                        .font(.kcIconMedium)
-                        .foregroundStyle(Color.kcFeather)
-                }
-                .accessibilityLabel("Saisie libre")
+            VStack(spacing: 12) {
+                shortcuts
+                searchBar
             }
-            .padding(.horizontal, Theme.horizontalPadding)
-            .padding(.vertical, 12)
-            .background(Color.kcSnow)
-            .clipShape(RoundedRectangle(cornerRadius: Theme.cornerRadiusL, style: .continuous))
-            .shadow(color: Color.kcSwan, radius: 0, x: 0, y: 4)
             .padding(.horizontal, Theme.horizontalPadding)
             .padding(.top, 8)
             .padding(.bottom, 20)
@@ -244,6 +208,84 @@ struct SearchView: View {
             recentFoods = (try? userStore.recentFoods()) ?? []
             frequentFoods = (try? userStore.frequentFoods()) ?? []
         }
+        .alert(
+            "Impossible de coller ces aliments",
+            isPresented: Binding(get: { pasteError != nil }, set: { if !$0 { pasteError = nil } }),
+            presenting: pasteError
+        ) { _ in
+        } message: { error in
+            Text(error.localizedDescription)
+        }
+    }
+
+    /// Text field with its clear button.
+    private var searchBar: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "magnifyingglass")
+                .font(.kcIconMedium)
+                .foregroundStyle(Color.kcHare)
+
+            TextField("Rechercher un aliment…", text: $viewModel.query)
+                .font(.kcBody)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .focused($isSearchFocused)
+                .onChange(of: viewModel.query) {
+                    viewModel.onQueryChanged()
+                    customFoods = userStore.searchCustomFoods(query: viewModel.query)
+                    searchedHistory = (try? userStore.searchHistory(query: viewModel.query)) ?? []
+                }
+
+            if !viewModel.query.isEmpty {
+                Button {
+                    viewModel.clearSearch()
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.kcIconMedium)
+                        .foregroundStyle(Color.kcHare)
+                }
+            }
+        }
+        .padding(.horizontal, Theme.horizontalPadding)
+        .padding(.vertical, 12)
+        .background(Color.kcSnow)
+        .clipShape(RoundedRectangle(cornerRadius: Theme.cornerRadiusL, style: .continuous))
+        .shadow(color: Color.kcSwan, radius: 0, x: 0, y: 4)
+    }
+
+    /// Ways to add foods without searching: barcode, free entry, or a list copied from Claude.
+    private var shortcuts: some View {
+        HStack(spacing: 8) {
+            shortcut("Scanner", icon: "barcode.viewfinder", action: onScan)
+            shortcut("Saisir", icon: "square.and.pencil", action: onFreeEntry)
+            // Not a `PasteButton`: its font and color cannot match the other shortcuts. The cost is
+            // iOS asking for permission, until "Coller depuis d'autres apps" is allowed in Settings.
+            shortcut("Coller", icon: "clipboard", action: pasteFoods)
+        }
+    }
+
+    private func shortcut(_ label: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(label, systemImage: icon)
+                .font(.kcSubheadline)
+                .foregroundStyle(Color.kcSnow)
+                .frame(maxWidth: .infinity)
+                .frame(height: Self.shortcutHeight)
+                .background(Color.kcFeather)
+                .clipShape(RoundedRectangle(cornerRadius: Theme.cornerRadiusS, style: .continuous))
+                // Keeps the tap area at the minimum target size.
+                .contentShape(Rectangle().inset(by: (Self.shortcutHeight - Theme.buttonSize) / 2))
+        }
+        .buttonStyle(Kc3DButton(shadow: .kcWing, depth: 3))
+    }
+
+    /// Opens the review screen for the copied text, or explains why it is not a food list.
+    private func pasteFoods() {
+        let text = UIPasteboard.general.string
+        // Text is there but unreadable: the user just refused the paste, so there is nothing to explain.
+        if text == nil, UIPasteboard.general.hasStrings { return }
+        do { onPasteFoods(try PastedFoods.parse(text ?? "")) }
+        catch { pasteError = error }
     }
 }
 

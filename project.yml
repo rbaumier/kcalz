@@ -1,5 +1,6 @@
 name: kcalz
 options:
+  developmentLanguage: fr
   bundleIdPrefix: com.kcalz
   deploymentTarget:
     iOS: "17.0"
