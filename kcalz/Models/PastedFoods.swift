@@ -17,7 +17,7 @@ enum PastedFoodsError: LocalizedError, Equatable {
 
 /// Reads the food list Claude estimates from a photo, pasted as CSV with one food per line:
 /// `aliment;grammes;kcal;proteines;glucides;lipides;sucres;sel;fibres`, nutrients per 100 g.
-/// The last three may be empty or missing. The `kcalz-repas` Claude skill writes this format.
+/// The last three may be empty or missing. `skills/kcalz-repas/SKILL.md` writes this format.
 enum PastedFoods {
     /// Portion weights accepted for one item.
     static let gramsRange: ClosedRange<Double> = 1...5000

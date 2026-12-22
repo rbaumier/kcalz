@@ -4,7 +4,7 @@ An iOS calorie tracker. Search 988,000 Open Food Facts products offline — no a
 
 I built it because MyFitnessPal had become unbearable. Not the features — the speed. Opening the app took several seconds, logging a meal took several more. I wanted something that opens instantly and lets me log breakfast before the coffee is done.
 
-> **This repo is entirely vibe-coded.** I did not write a single line of it. All of it — the 5,400 lines of Swift, the Rust tools, the import scripts, the 91 commits — came out of [Claude Code](https://claude.com/claude-code). My part was describing what I wanted, running it on my phone, and saying what felt wrong.
+> **This repo is entirely vibe-coded.** I did not write a single line of it. All of it — the 5,400 lines of Swift, the Rust tools, the import scripts, the 92 commits — came out of [Claude Code](https://claude.com/claude-code). My part was describing what I wanted, running it on my phone, and saying what felt wrong.
 
 The UI is in French only, and so is the product database.
 
@@ -65,6 +65,12 @@ Huile d'olive;10;900;0;0;100;;;
 One food per line, columns in this order. `grammes` is the portion, every other value is per 100 g. The last three may stay empty.
 
 Copy the block, tap **+** on a meal, then **Coller**. You can fix the weights or remove a food before anything is saved. iOS asks for permission on each paste until you allow it in Settings > Apps > kcalz.
+
+With Claude Code, the bundled skill does the asking. It also looks up branded products in the Open Food Facts database. Link it once from the repo root, then send a photo:
+
+```bash
+ln -s "$PWD/skills/kcalz-repas" ~/.claude/skills/kcalz-repas
+```
 
 ## Stack
 
@@ -136,6 +142,8 @@ tools/
   off-reduce/     Rust — OFF dump → filtered JSONL
   off-to-sqlite/  Rust — JSONL → SQLite + FTS5
   mfp-import/     TypeScript — import a MyFitnessPal export
+skills/
+  kcalz-repas/    Claude Code skill — food photo → CSV to paste
 docs/
   SPECS.md      original spec
   plans/        one design document per feature
